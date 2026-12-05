@@ -1,5 +1,11 @@
 require 'rake'
 require 'rubygems/package_task'
+require 'rake/testtask'
+
+Rake::TestTask.new do |t|
+  t.test_files = FileList['./test/tc_*.rb']
+  t.warning = false
+end
 
 spec = eval(File.read('cewebs-aman.gemspec'))
 Gem::PackageTask.new(spec) do |pkg|

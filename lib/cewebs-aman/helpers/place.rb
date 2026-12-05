@@ -66,28 +66,93 @@ module AMan
     end #}}}
 
     # Changes a part everywhere, returns the xml that has been used.
-    # except is the key of somebody who already knows.
+    # except is the key of somebody who already changed it.
     def change(part,operation,path,xml='',except=nil) #{{{
       fname = file(part)
       xml = CEWebS::Password::protect(operation,path,xml) if part == 'persons'
-      all = remotes(part).reject { |_,key| key == except }
-      failed = []
-      all.each do |url,key|
-        begin
-          res = CEWebS::Remote.new(url,key).call(:put,"parts/#{part}",[['operation',operation],['path',path],['xml',xml]])[1]
-          if operation == 'treeAddDynamic'
-            xml = CEWebS::Messages::parse_list(res)[0][:xml]
-            operation = 'treeAdd'
+      Place::synchronize(fname) do
+        all = remotes(part).reject { |_,key| key == except }
+        failed = {}
+        all.each do |url,key|
+          begin
+            res = CEWebS::Remote.new(url,key).call(:put,"parts/#{part}",[['operation',operation],['path',path],['xml',xml]])[1]
+            if operation == 'treeAddDynamic'
+              xml = CEWebS::Messages::parse_list(res)[0][:xml]
+              operation = 'treeAdd'
+            end
+          rescue => e
+            puts "#{url}: #{e.message}"
+            failed[key] = e
           end
+        end
+        # the copy must not differ from what everybody else uses
+        raise CEWebS::Error.new("Configuration not changed: #{failed.values.first.message}",502) if except.nil? && failed.any? && failed.length == all.length
+        CEWebS::Configuration::apply(fname,operation,path,xml)
+        store_pending(part,pending(part) | failed.keys) if failed.any?
+      end
+      Place::catch_up
+      xml
+    end #}}}
+
+    ### Who missed a change gets the whole part later. The keys are in {part}.pending
+
+    PENDING = File.join('**','*.pending')
+    GUARD   = Mutex.new
+    LOCKS   = {}
+
+    # changes of a part have to arrive in the same order everywhere
+    def self::synchronize(fname,&blk) #{{{
+      GUARD.synchronize { LOCKS[fname] ||= Mutex.new }.synchronize(&blk)
+    end #}}}
+
+    def pending(part) #{{{
+      fname = file(part,'pending')
+      File.exist?(fname) ? File.readlines(fname,:chomp => true) : []
+    end #}}}
+    def store_pending(part,keys) #{{{
+      fname = file(part,'pending')
+      keys.empty? ? FileUtils.rm_f(fname) : File.write(fname,keys.join("\n"))
+    end #}}}
+
+    def resend(part) #{{{
+      fname = file(part)
+      Place::synchronize(fname) do
+        left = pending(part).select do |key|
+          url, = remotes(part).find { |_,k| k == key }
+          next if url.nil? # not subscribed any longer
+          begin
+            CEWebS::Remote.new(url,key).call(:put,"parts/#{part}",[['operation','treeReplace'],['path','/*'],['xml',XML::Smart.open(fname).root.dump]])
+            false
+          rescue
+            true
+          end
+        end
+        store_pending(part,left)
+      end
+    end #}}}
+    def self::resend #{{{
+      Dir.glob(PENDING,:base => CEWebS::data_dir).each do |f|
+        engine, *, target = File.dirname(f).split('/')
+        begin
+          Place.new(engine,target).resend(File.basename(f,'.pending'))
         rescue => e
-          puts "#{url}: #{e.message}"
-          failed << e
+          puts "#{f}: #{e.message}"
         end
       end
-      # the copy must not differ from what everybody else uses
-      raise CEWebS::Error.new("Configuration not changed: #{failed.first.message}",502) if failed.any? && failed.length == all.length
-      CEWebS::Configuration::apply(fname,operation,path,xml)
-      xml
+    end #}}}
+
+    # tries until everybody has the changes, also called by requests because the AMan could have been restarted
+    def self::catch_up(interval=60) #{{{
+      GUARD.synchronize do
+        next if @catch_up&.alive? || Dir.glob(PENDING,:base => CEWebS::data_dir).empty?
+        @catch_up = Thread.new do
+          loop do
+            resend
+            break if Dir.glob(PENDING,:base => CEWebS::data_dir).empty?
+            sleep interval
+          end
+        end
+      end
     end #}}}
 
     # copy the configuration of somebody. Shared parts that already exist are sent instead.

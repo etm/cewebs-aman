@@ -48,7 +48,7 @@ class RelaxNGUI_1_2 < CEWebS::View
             end
           end
           next if r.nil?
-          upath << "#{listitem.text}=\"#{pdoc.find("string(/*/" + listitem.text + ")")}\""
+          upath << "#{listitem.text}=#{literal(pdoc.find("string(/*/" + listitem.text + ")"))}"
         end
       end
       @id = upath.length > 0 ? "[" + upath.join(" and ") + "]" : ""
@@ -223,9 +223,9 @@ class RelaxNGUI_1_2 < CEWebS::View
         col = path_to_schema_path("#{@path}#{@id}/#{listitem.attributes['search'] ? listitem.attributes['search'] : listitem.text}")
         if listitem.attributes['ignoreunique'] != "true" && @schema.find(col + "/c:ui/c:unique").any?
           if "/" + listitem.text == set
-            upath << "#{listitem.text}=\"#{value}\""
+            upath << "#{listitem.text}=#{literal(value)}"
           else
-            upath << "#{listitem.text}=\"#{@file.find("string(" + @path + @id + "/" + listitem.text + ")")}\""
+            upath << "#{listitem.text}=#{literal(@file.find("string(" + @path + @id + "/" + listitem.text + ")"))}"
           end
         end
       end
@@ -730,7 +730,7 @@ class RelaxNGUI_1_2 < CEWebS::View
 
             upath = []
             columns[:unique_path].each_with_index do |up,j|
-              upath << "#{up}=\"#{columns[:unique][j][i].to_s}\""
+              upath << "#{up}=#{literal(columns[:unique][j][i])}"
             end
             upath = upath.length > 0 ? "[" + upath.join(" and ") + "]" : ""
             tnode = @file.find(@path + @id + path + upath).first
@@ -961,7 +961,7 @@ class RelaxNGUI_1_2 < CEWebS::View
       # if names present, it must be a choice -> always connect names with or
       r = /name\(\)\s*=\s*(['][^']+[']|["][^"]+["])?/
       # cut out all irrelevant (nested) []
-      tpath = path.gsub(/\[([^\[\]]+\[[^\]]+\])*[^\]]*\]/) do |m|
+      tpath = path.gsub(CEWebS::Configuration::PREDICATE) do |m|
         t = m.scan(r).flatten.map{|e| "@name=#{e}"}.join(' or ')
         t == '' ? t : "[#{t}]"
       end
@@ -999,6 +999,8 @@ class RelaxNGUI_1_2 < CEWebS::View
       end
       #}}}
     end
+
+    def literal(value) CEWebS::Configuration::literal(value.to_s) end
 
     # element name, nil for the document
     def kind(node)

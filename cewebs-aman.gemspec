@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name             = "cewebs-aman"
-  s.version          = "2.0.0"
+  s.version          = "2.0.1"
   s.platform         = Gem::Platform::RUBY
   s.license          = "GPL-3.0-or-later"
   s.summary          = "Administration manager of CEWebS"
@@ -12,6 +12,7 @@ Gem::Specification.new do |s|
   s.extra_rdoc_files = ['README.md']
   s.bindir           = 'tools'
   s.executables      = ['cewebs-aman']
+  s.test_files       = Dir['test/tc_*.rb']
 
   s.required_ruby_version = '>=3.2'
 
@@ -19,5 +20,5 @@ Gem::Specification.new do |s|
   s.email            = 'juergen.mangler@gmail.com'
   s.homepage         = 'http://www.cewebs.org'
 
-  s.add_runtime_dependency 'cewebs-servicesbase', '~> 3.0'
+  s.add_runtime_dependency 'cewebs-servicesbase', '~> 3.0', '>= 3.0.1'
 end

@@ -10,6 +10,7 @@ module AMan
     def changes; %w{add delete sourcesave edit new sort}; end
 
     def prepare(r) #{{{
+      Place::catch_up
       case r.command
         when 'show'
           pars = r.parameters.map { |p| "_#{p.name}=#{p.raw}" }.join
@@ -31,12 +32,7 @@ module AMan
         when 'delete'
           c.place.change(c.part,'treeDelete',r.decode('del').to_s)
           redirect(c.url('gui'))
-        when 'source'
-          CEWebS::Document.new(
-            :content => SourceView.new(r,c).render(:document),
-            :breadcrumbs => c.breadcrumbs,
-            :access => [{ :href => c.url('gui'), :text => c.strings.sfind('back') }]
-          )
+        when 'source';     source(r,c)
         when 'sourcesave'; sourcesave(r,c)
         else unknown(r)
       end
@@ -88,7 +84,7 @@ module AMan
       access = [{ :href => c.url('source'), :text => c.strings.sfind('source') }]
       if c.path =~ /.\//
         back   = CEWebS::Configuration::parent(c.path)
-        backid = back[/\[[^\[\]]*\]\z/].to_s
+        backid = back[/#{CEWebS::Configuration::PREDICATE}\z/].to_s
         back   = back.delete_suffix(backid)
         access.unshift({ :href => c.url('gui',:path => back,:id => backid), :text => c.strings.sfind('back') })
         access.unshift({ :href => c.url('add'), :text => c.strings.sfind('newentry') })
@@ -122,11 +118,20 @@ module AMan
       if r.parameter('optional')
         # don't show the new element, but where it belongs to
         path = CEWebS::Configuration::parent(c.path)
-        redirect(c.url('gui',:path => path.sub(/\[[^\]]+\]\z/,''),:id => c.id))
+        redirect(c.url('gui',:path => path.sub(/#{CEWebS::Configuration::PREDICATE}\z/,''),:id => c.id))
       else
         gui.new_part(xml) unless xml == ''
         redirect(c.url('gui',:id => gui.id))
       end
+    end #}}}
+
+    # after an error the text of the user is shown again
+    def source(r,c,error=nil) #{{{
+      CEWebS::Document.new(
+        :content => SourceView.new(r,c,error).render(:document),
+        :breadcrumbs => c.breadcrumbs,
+        :access => [{ :href => c.url('gui'), :text => c.strings.sfind('back') }]
+      )
     end #}}}
 
     def sourcesave(r,c) #{{{
@@ -149,8 +154,9 @@ module AMan
         _, _, status = Open3.capture3('xmllint','--noout','--relaxng',c.place.file(c.part,'rng'),'-',:stdin_data => doc.root.dump)
         error = 'schema' unless status.success?
       end
-      c.place.change(c.part,'treeReplace',path,source) unless error
-      redirect(error ? c.url('source') + "&amp;CEWebS_error=#{error}" : c.url('gui'))
+      return source(r,c,error) if error
+      c.place.change(c.part,'treeReplace',path,source)
+      redirect(c.url('gui'))
     end #}}}
   end
 
@@ -229,16 +235,19 @@ module AMan
   end
 
   class SourceView < CEWebS::View
-    def initialize(r,c); @r = r; @c = c; end
+    def initialize(r,c,error); @r = r; @c = c; @error = error; end
 
     def document #{{{
-      src = XML::Smart.open(@c.place.file(@c.part)).find((@c.path == '/' ? '/*' : @c.path) + @c.id).first
-      src = src ? src.dump : ''
-      error = %w{meanwhile wellformed schema}.find { |e| e == @r.raw('error') }
+      if @error
+        src, original = @r.raw('source').to_s, @r.decode('original').to_s
+      else
+        src = XML::Smart.open(@c.place.file(@c.part)).find((@c.path == '/' ? '/*' : @c.path) + @c.id).first
+        src = original = src ? src.dump : ''
+      end
       div_ :id => 'icontent' do
-        div_ @c.strings.sfind(error ? "source_error_#{error}" : 'source_edit'), :class => 'border margin-bottom-big'
+        div_ @c.strings.sfind(@error ? "source_error_#{@error}" : 'source_edit'), :class => 'border margin-bottom-big'
         form_ :method => 'post', :action => @c.url('sourcesave') do
-          input_ :type => 'hidden', :name => 'CEWebS_original', :value => [src].pack('m0')
+          input_ :type => 'hidden', :name => 'CEWebS_original', :value => [original].pack('m0')
           textarea_ src, :id => 'CEWebS_source', :name => 'CEWebS_source', :rows => '30', :cols => '40', :class => 'size-max'
           div_ :class => 'margin-top-big' do
             input_ :type => 'submit', :value => @c.strings.sfind('set')

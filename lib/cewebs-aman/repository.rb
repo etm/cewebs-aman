@@ -9,6 +9,7 @@ module AMan
         operation = @a[0]
         raise CEWebS::Error.new('not allowed',403) unless operation == :register || AMan::engine?(key)
         language = @h['CEWEBS_LANGUAGE'].to_s.split(',')
+        Place::catch_up
         ret = case operation
           when :register;    register(@p[0].value.to_s.strip,@p[1].value.to_s)
           when :location;    location(key,@p[0].value.to_s)
@@ -107,7 +108,12 @@ module AMan
       end
       FileUtils.rm_rf(CEWebS::data(key,'Services',service))
       FileUtils.rm_f(CEWebS::data(key,'Services',service + '.xml'))
-      CEWebS::Remote.new(*remote).call(:delete)
+      begin
+        CEWebS::Remote.new(*remote).call(:delete)
+      rescue CEWebS::Error => e
+        # the engine also has to forget the service, otherwise nobody can remove it
+        File.write(CEWebS::data('notdeleted.log'),"#{Time.now.iso8601} #{remote[0]}: #{e.message}\n",:mode => 'a')
+      end
       nil
     end #}}}
 
