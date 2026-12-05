@@ -104,7 +104,7 @@ class RelaxNGUI_1_2 < CEWebS::View
                   end
                 end
               end
-              input_ :type => 'text', :name => "CEWebS_svalue_#{i}", :value => h(value)
+              input_ :type => 'text', :name => "CEWebS_svalue_#{i}", :value => h_!(value)
             end
             i += 1
           end
@@ -243,7 +243,7 @@ class RelaxNGUI_1_2 < CEWebS::View
       checkform = formatform = ""
       data = sp.find("r:data").first
       value = @file.sfind(@path + @id + set)
-      out = capture { checkform, formatform = set_form_fields(sp,data,set,value) }
+      out = capture_! { checkform, formatform = set_form_fields(sp,data,set,value) }
       if out != ''
         form_(:id => "CEWebS_#{path_to_id(set)}", :onsubmit => "#{checkform != "" ? "if (!#{checkform}){ return false; }; " : ""}setPath('#{set}',true,'#{operation}');#{formatform != "" ? "#{formatform};" : ""}return false;") do
           text_ out
@@ -294,7 +294,7 @@ class RelaxNGUI_1_2 < CEWebS::View
             if cchoice.empty? # when no cewebs:choice
               if !data.find("c:link").empty? # when cewebs:link
                 # the administration of the engine shows the links
-                input_(:type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h(value), :placeholder => 'CEWebS://')
+                input_(:type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h_!(value), :placeholder => 'CEWebS://')
               else
                 if para.empty? # when no parameters
                   textarea_(value, :name => 'CEWebS_value', :class => 'size-max', :cols => '30', :rows => '3', :style => 'overflow:hidden', :onfocus => 'resize_textarea(this)', :onkeyup => 'resize_textarea(this)')
@@ -303,9 +303,9 @@ class RelaxNGUI_1_2 < CEWebS::View
                     checkform = "val_string_regex('#{path_to_id(set)}',new RegExp(/^#{data.find("string(r:param[@name='pattern'])")}$/),'#{@strings.sfind('nomatch')}')"
                   end
                   if data.find("r:param[@name='maxLength']").empty? # when no maxlenght
-                    input_(:type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h(value))
+                    input_(:type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h_!(value))
                   else # when maxlength
-                    input_(:maxlength => "#{data.find("string(r:param[@name='maxLength'])")}", :type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h(value))
+                    input_(:maxlength => "#{data.find("string(r:param[@name='maxLength'])")}", :type => "text", :class => "size-xxl", :name => 'CEWebS_value', :value => h_!(value))
                   end
                 end
               end
@@ -762,7 +762,7 @@ class RelaxNGUI_1_2 < CEWebS::View
             tnode, upath, retdata = rl
             if maxc == max and max != 0
               tr_ do
-                td_(:colspan => '2', :class => 'margin-right-big') { '&#160;' }
+                td_(:colspan => '2', :class => 'margin-right-big') { space_ }
                 td_ :colspan => '5', :class => 'margin-left-big margin-right-big' do
                   a_ @strings.sfind("more"), :onclick => "change_location('more_list',\"#{exp_to_javascript(path)}\",'')", :class => 'click link'
                 end
@@ -793,7 +793,7 @@ class RelaxNGUI_1_2 < CEWebS::View
                 spath = path_to_schema_path(tnode.path)
                 sui = @schema.lfind("#{spath}/c:ui",@language)
                 td_ :class => "margin-left-big margin-right-big" do
-                  text_ h(sui.sfind("c:row"))
+                  text_ h_!(sui.sfind("c:row"))
                 end
               end
               retdata.each_with_index do |colcontent,j|
@@ -926,12 +926,12 @@ class RelaxNGUI_1_2 < CEWebS::View
     def print_content(type,cont,cut=nil)
       #{{{
       cont = cont.to_s
-      short = cut.nil? || cont.length < cut.to_i ? h(cont).gsub(/\n/,"<br/>") : h(cont[0,cut.to_i]) + (cut.to_i == 0 ? "" : "...")
+      short = cut.nil? || cont.length < cut.to_i ? h_!(cont).gsub(/\n/,"<br/>") : h_!(cont[0,cut.to_i]) + (cut.to_i == 0 ? "" : "...")
       format = { 'dateTime' => 'datetimeformat', 'time' => 'timeformat', 'date' => 'dateformat' }[type]
       if format && cont != ''
         text_ Time.parse(cont).strftime(@strings.sfind(format))
       elsif type == 'anyURI'
-        a_(:href => h(cont)) { short }
+        a_(:href => h_!(cont)) { short }
       else
         text_ short
       end
