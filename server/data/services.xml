@@ -1,0 +1,6 @@
+<services>
+  <!--
+    Services are added with cewebs-aman service. authentication has to be one of the keys in the
+    repositories.xml of the service. Services with a report interface have an additional element report.
+  -->
+</services>

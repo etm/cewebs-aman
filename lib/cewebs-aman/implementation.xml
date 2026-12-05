@@ -1,0 +1,18 @@
+<declaration xmlns="http://riddl.org/ns/declaration/1.0" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <interface name="delivery">
+    <xi:include href="contracts/delivery.xml"/>
+  </interface>
+  <interface name="repository">
+    <xi:include href="contracts/repository.xml"/>
+  </interface>
+  <interface name="notification">
+    <xi:include href="contracts/notification.xml"/>
+  </interface>
+  <facade>
+    <tile>
+      <layer name="delivery"><apply-to>/delivery</apply-to></layer>
+      <layer name="repository"><apply-to>/repository</apply-to></layer>
+      <layer name="notification"><apply-to>/notification</apply-to></layer>
+    </tile>
+  </facade>
+</declaration>

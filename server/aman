@@ -1,0 +1,15 @@
+#!/usr/bin/ruby -W0
+# Please see the LICENSE.GPL file for copyright and distribution information
+require 'cewebs-aman/implementation'
+
+options = {
+  :bind => '127.0.0.1',
+  :host => 'localhost',
+  :port => 9021
+}
+
+Riddl::Server.new(AMan::SERVER, options) do
+  accessible_description true
+
+  use AMan::implementation(@riddl_opts)
+end.loop!

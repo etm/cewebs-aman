@@ -1,0 +1,64 @@
+#!/usr/bin/ruby -W0
+# Please see the LICENSE.GPL file for copyright and distribution information
+require 'optparse'
+require 'securerandom'
+require 'xml/smart'
+require 'cewebs-servicesbase/scaffold'
+
+ARGV.options { |opt|
+  opt.summary_indent = ' ' * 2
+  opt.banner = "Usage:\n#{opt.summary_indent}#{File.basename($0)} new DIR | addkey DIR | service DIR SERVICE [URL]\n"
+  opt.on('Options:')
+  opt.on('--help', '-h', 'This text') { puts opt; exit }
+  opt.separator <<~END
+
+    new DIR                    scaffolds an AMan. If DIR exists everything except its data is updated.
+
+    addkey DIR                 allows one more engine to use the AMan in DIR, and prints the partner key for it.
+
+    service DIR SERVICE [URL]  adds the service scaffolded in the directory SERVICE to the AMan in DIR. URL is
+                               where engines on other servers reach the services. If the AMan already knows
+                               the service only the URL is changed.
+  END
+  opt.parse!
+}
+command, dir, service, url = ARGV
+unless (%w(new addkey).include?(command) && ARGV.length == 2) ||
+       (command == 'service' && (ARGV.length == 3 || (ARGV.length == 4 && url =~ /\Ahttps?:\/\//)))
+  puts ARGV.options
+  exit 1
+end
+
+case command
+  when 'new'
+    CEWebS::Scaffold::create(File.join(__dir__,'..','server'),dir)
+  when 'addkey'
+    key = SecureRandom.hex(16)
+    XML::Smart.modify(CEWebS::Scaffold::data(dir,'partnerkeys.xml')) do |doc|
+      doc.find("/keys/key[.='change-me']").delete_all!
+      doc.root.add('key',key)
+    end
+    puts key
+  when 'service'
+    services     = CEWebS::Scaffold::data(dir,'services.xml')
+    repositories = CEWebS::Scaffold::data(service,'repositories.xml')
+    new          = XML::Smart.open(File.join(service,'service.xml')).root
+    identifier   = new.find('string(identifier)')
+    XML::Smart.modify(services) do |doc|
+      node = doc.find('/services/service').find { |s| s.find('string(identifier)') == identifier }
+      if node.nil?
+        id   = doc.find('/services/service/@id').map { |i| i.value.to_i }.max.to_i + 1
+        auth = SecureRandom.hex(16)
+        XML::Smart.modify(repositories) do |rep|
+          rep.root.add('repository',{ 'id' => "aman#{rep.find('/repositories/repository').length + 1}" }).add('key',auth)
+        end
+        node = doc.root.add('service',{ 'id' => id, 'visible' => 'true' })
+        new.find('*').each do |e|
+          node.add('authentication',auth) if e.qname.name == 'description' && node.find('authentication').empty?
+          node.add(e)
+        end
+      end
+      # engines get this url from the AMan
+      node.find('delivery').first.text = "#{url.sub(/\/+\z/,'')}/#{identifier}/delivery" if url
+    end
+end

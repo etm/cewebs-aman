@@ -1,0 +1,66 @@
+<strings>
+  <strings xml:lang="en">
+    <back>Back</back>
+    <newentry>New entry</newentry>
+    <source>Source</source>
+    <source_edit>Edit the XML source of this part of the configuration.</source_edit>
+    <source_error_meanwhile>The configuration has been changed in the meantime. Nothing has been saved.</source_error_meanwhile>
+    <source_error_wellformed>The source is not well-formed. Nothing has been saved.</source_error_wellformed>
+    <source_error_schema>The source does not match the schema. Nothing has been saved.</source_error_schema>
+    <set>Set</set>
+    <reset>Reset</reset>
+    <search>Search</search>
+    <addsearch>Add criterion</addsearch>
+    <delsearch>Remove criterion</delsearch>
+    <element>Element</element>
+    <order>Order</order>
+    <order_save>Save order</order_save>
+    <more>More ...</more>
+    <optional>Optional</optional>
+    <readonly>Read only</readonly>
+    <new>New</new>
+    <edit>Edit</edit>
+    <delete>Delete</delete>
+    <suredelete>Really delete?</suredelete>
+    <dateformat>%Y-%m-%d</dateformat>
+    <timeformat>%H:%M</timeformat>
+    <datetimeformat>%Y-%m-%d %H:%M</datetimeformat>
+    <nomatch>The value does not match the expected format!</nomatch>
+    <noint>The value is not a valid integer!</noint>
+    <nofloat>The value is not a valid number!</nofloat>
+    <error>Error</error>
+    <waiting>Waiting ...</waiting>
+  </strings>
+  <strings xml:lang="de">
+    <back>Zurück</back>
+    <newentry>Neuer Eintrag</newentry>
+    <source>Quelltext</source>
+    <source_edit>XML Quelltext dieses Teils der Konfiguration bearbeiten.</source_edit>
+    <source_error_meanwhile>Die Konfiguration wurde in der Zwischenzeit geändert. Es wurde nichts gespeichert.</source_error_meanwhile>
+    <source_error_wellformed>Der Quelltext ist nicht wohlgeformt. Es wurde nichts gespeichert.</source_error_wellformed>
+    <source_error_schema>Der Quelltext entspricht nicht dem Schema. Es wurde nichts gespeichert.</source_error_schema>
+    <set>Setzen</set>
+    <reset>Zurücksetzen</reset>
+    <search>Suchen</search>
+    <addsearch>Kriterium hinzufügen</addsearch>
+    <delsearch>Kriterium entfernen</delsearch>
+    <element>Element</element>
+    <order>Reihenfolge</order>
+    <order_save>Reihenfolge speichern</order_save>
+    <more>Mehr ...</more>
+    <optional>Optional</optional>
+    <readonly>Nur lesbar</readonly>
+    <new>Neu</new>
+    <edit>Bearbeiten</edit>
+    <delete>Löschen</delete>
+    <suredelete>Wirklich löschen?</suredelete>
+    <dateformat>%d.%m.%Y</dateformat>
+    <timeformat>%H:%M</timeformat>
+    <datetimeformat>%d.%m.%Y %H:%M</datetimeformat>
+    <nomatch>Der Wert hat nicht das erwartete Format!</nomatch>
+    <noint>Der Wert ist keine gültige ganze Zahl!</noint>
+    <nofloat>Der Wert ist keine gültige Zahl!</nofloat>
+    <error>Fehler</error>
+    <waiting>Warten ...</waiting>
+  </strings>
+</strings>
