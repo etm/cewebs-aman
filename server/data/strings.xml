@@ -2,7 +2,7 @@
   <strings xml:lang="en">
     <back>Back</back>
     <newentry>New entry</newentry>
-    <source>Source</source>
+    <source>π</source>
     <source_edit>Edit the XML source of this part of the configuration.</source_edit>
     <source_error_meanwhile>The configuration has been changed in the meantime. Nothing has been saved.</source_error_meanwhile>
     <source_error_wellformed>The source is not well-formed. Nothing has been saved.</source_error_wellformed>
@@ -34,7 +34,7 @@
   <strings xml:lang="de">
     <back>Zurück</back>
     <newentry>Neuer Eintrag</newentry>
-    <source>Quelltext</source>
+    <source>π</source>
     <source_edit>XML Quelltext dieses Teils der Konfiguration bearbeiten.</source_edit>
     <source_error_meanwhile>Die Konfiguration wurde in der Zwischenzeit geändert. Es wurde nichts gespeichert.</source_error_meanwhile>
     <source_error_wellformed>Der Quelltext ist nicht wohlgeformt. Es wurde nichts gespeichert.</source_error_wellformed>
