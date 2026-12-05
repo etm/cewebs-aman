@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name             = "cewebs-aman"
-  s.version          = "2.0.3"
+  s.version          = "2.0.4"
   s.platform         = Gem::Platform::RUBY
   s.license          = "GPL-3.0-or-later"
   s.summary          = "Administration manager of CEWebS"
@@ -20,5 +20,5 @@ Gem::Specification.new do |s|
   s.email            = 'juergen.mangler@gmail.com'
   s.homepage         = 'http://www.cewebs.org'
 
-  s.add_runtime_dependency 'cewebs-servicesbase', '~> 3.0', '>= 3.0.1'
+  s.add_runtime_dependency 'cewebs-servicesbase', '~> 3.0', '>= 3.0.2'
 end
